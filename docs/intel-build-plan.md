@@ -571,6 +571,15 @@ Apple Silicon の macOS 26 と Intel 版は同じ判定になるので、製品�
 
 **Apple Silicon との比較(承認済み)**: `intel-arm64-baseline.yml` が、同じ弱リンク指定の arm64 の test bundle をビルドし、上の 131 件を `macos-26`(arm64)と `macos-26-intel`(x86_64、run 46136363429 の bundle)で同じ選択と同じ条件で実行する。arm64 でも失敗するものは macOS 26 の挙動とみなし、Intel だけで失敗するものを調査の対象にする。実行の間は `intel.yml` の `paths-ignore` に関係するパスを一時的に加える。
 
+**比較の結果(commit `27813577`、[run 46140004053](https://github.com/shuheykoyama/OmniWM/actions/runs/46140004053))**: 131 件のうち arm64 の macOS 26.7.2 で 129 件が失敗し、エラー文はアドレスと一時パスを除いて x86_64 の macOS 26.6.1 と一致した(確認)。内訳は native glass の不在 95、fish と Nushell の未導入 16、その他 18(`ShellGroupEffectTests` の 3 件を含む)。129 件は Intel 固有ではない。両 runner は仮想 GPU の仮想機で、macOS 26 の挙動と仮想環境の影響は区別していない。
+
+Intel だけで失敗した 2 件(原因は推定。どちらも x86_64 版が Rosetta の macOS 27 では成功する):
+
+- `ShellIconTests.testMissingIconsDrawTheirPlaceholderAndTintsRecolorIcons`: Finder のアイコンの中央が赤にならない。Intel の runner だけで停止している `iconservicesagent` の影響とみられる。
+- `ShellWidgetClickTests.testDrawersStackTheirWidgetsPopoutsAtTheScreenEdgeAsTheOnlyOpenSurface`: drawer の中央が画面の可視領域の中央と 0.5 ポイントずれる(570.0 と 569.5)。可視領域の高さが奇数の画面で、window の位置が整数に丸められるためとみられる。
+
+テストと製品は変えない。実機でアイコンと drawer の表示を確認する。比較用の `intel-arm64-baseline.yml` と `Scripts/intel/baseline/` は、参照する artifact が 2026-12-01 に失効するので、次に CI を変えるときに `paths-ignore` の一時的な 2 件と一緒に削除する。
+
 ### 実機への配置の手順(段階 4)
 
 `Scripts/intel/install.sh <run id>` が、CI の app を取得して checksum と署名と arch を確認し、ローカルの証明書(既定の名前 `OmniWM Intel`)で内側から hardened runtime と上流の entitlements を付けて署名し直し、`/Applications/OmniWM.app` に置く。置き換える app と設定(`~/.config/omniwm`、`~/.local/state/omniwm`)は `~/Library/Application Support/OmniWM Intel Backups/` に退避し、`--rollback <退避先>` で戻す(戻す前の状態も退避する)。起動と権限の変更はしない。
