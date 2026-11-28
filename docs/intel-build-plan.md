@@ -588,6 +588,7 @@ Intel だけで失敗した 2 件(原因は推定。どちらも x86_64 版が R
 - 一時ディレクトリを使うテストで、署名の順序と指定、退避、rollback、検査の失敗時に何も変えないことを確認した。
 - **実機への配置(2026-11-28)**: commit `628ce735` の app(zip の SHA-256 `c4b0a5d6bdd313c3e67adfb10f8bc55c1688517b45287a4f9fd4a2b285e26e69`)を、期限 2036-11-25 の `OmniWM Intel` で署名して `/Applications/OmniWM.app` に置いた。全 Mach-O の署名と hardened runtime、上流と同じ entitlements、x86_64、quarantine 属性なしを確認した。designated requirement は `identifier "com.barut.OmniWM"` と証明書の hash なので、同じ証明書で再署名すれば権限が保たれる見込み(再インストールで確認する)。置き換えた app と設定はなかった。起動と権限の付与は未確認。
 - **実機での初回起動(2026-11-28)**: 利用者が起動した。読み取りで確認したのは次の点。起動から約 5 分で CPU はほぼ 0%、メモリは約 218 MB、クラッシュ報告はない。3 画面(1920×1080、2048×1280 の 2x、1920×1080)の上端に高さ 32 の bar がある。TCC のログでは Accessibility、Input Monitoring(ListenEvent)、Screen Recording が許可され、Full Disk Access は未許可。16 個の widget を読み込み、OmniWM 自身のログに他の出力はない。既定の style が全幅の bar なので、OmniWM が macOS の menu bar を自動非表示に変えた(変更前は表示)。ウィンドウ管理、描画の見た目、温度表示、再インストール後の権限の維持は未確認。
+- **実機で見つけた配置の遅れ(2026-11-28)**: 起動中に全幅の bar をやめて macOS の menu bar を再表示させると、メイン画面のウィンドウが menu bar の下に 9 ポイント重なった位置のままになった。OmniWM の再起動後は余白を含めて menu bar の下に並んだ(確認)。`DisplayConfigurationObserver` が通知の 100 ms 後に取得する `visibleFrame` が未更新のためとみられる(推定)。Intel 固有の処理ではないので、製品は変えていない。
 
 ## 8. テスト計画(Acceptance Criteria 対応)
 
